@@ -25,18 +25,16 @@ def build_masks(df: pd.DataFrame) -> dict[str, pd.Series]:
     masks = {
 
         # Galah data mask (also includes stars that are in both surveys)
-        "galah": df["survey_match"].isin(
-            ["galah", "both"]
-        ),
+        "galah": df["survey_match"].isin(["galah", "both"]),
+
         #Lamost data mask
         "lamost": df["survey_match"].eq("lamost"),
+
         #Good spectroscopy masks for GALAH
         "good_galah": (df["flag_sp"].eq(0) & df["snr_px_ccd3"].gt(30)),
 
         #Good spectroscopy masks for LAMOST ( Not sure about putting this here or with Li_good_lamost)
-        "good_lamost": df["S_N_lamost"].gt(
-            20
-        ), 
+        "good_lamost": df["S_N_lamost"].gt(20), 
 
         #Create masks for Willet data !This classificationo is horrible but works
         "k2": df["K2_campaign"].between(1, 199),
@@ -47,6 +45,7 @@ def build_masks(df: pd.DataFrame) -> dict[str, pd.Series]:
         #classification based on the fact that ASPCAP is NaN for non APOGEE stars
         "ori_galah": df["ASPCAP_ID"].isna(),
         "ori_apogee": ~(df["ASPCAP_ID"].isna()),
+
 
         # Definition of what is good or bad taken from Willet et al 2024
         #TODO define "goodK2_mask", "goodKepler_mask", "goodTESS_mask"
@@ -67,8 +66,11 @@ def build_masks(df: pd.DataFrame) -> dict[str, pd.Series]:
     masks["rc_kepler"] = df["EvoState"].eq(2)
     
 
-    masks["li_good_galah"] = masks["good_galah_galah"] & df["flag_a_li"].eq(False)
-    masks["li_good_lamost"] = masks["good_lamost_lamost"] & df["Lim"].eq(0)
+    masks["li_good_galah"] = masks["good_galah_galah"] & df["flag_a_li"].eq(False) # abundances and upper limits
+    masks["li_good_lamost"] = masks["good_lamost_lamost"] & df["Lim"].eq(0) #only abundances
+
+    # Good spectrum quality, but allowing both detections and upper limits:
+    masks["good_li_with_limits"] = masks["good_galah_galah"] | masks["good_lamost_lamost"]
 
     return masks
 
