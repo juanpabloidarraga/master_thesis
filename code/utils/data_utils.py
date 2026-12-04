@@ -63,7 +63,7 @@ def build_masks(df: pd.DataFrame) -> dict[str, pd.Series]:
 
     # Mask for kepler and evolutionary state
     masks["rgb_kepler"] = df["EvoState"].eq(1)
-    masks["rc_kepler"] = df["EvoState"].eq(2)
+    masks["cheb_kepler"] = df["EvoState"].eq(2)
     
 
     masks["li_good_galah"] = masks["good_galah_galah"] & df["flag_a_li"].eq(False) # abundances and upper limits
